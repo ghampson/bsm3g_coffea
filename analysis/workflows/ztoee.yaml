@@ -50,6 +50,19 @@ object_selection:
       - working_points.jets_id(events, year, 'tightlepveto')
       - delta_r_mask(events.Jet, objects['muons'], 0.4)
       - delta_r_mask(events.Jet, objects['electrons'], 0.4)
+  ############################# New lines of code
+  dijets:
+    field: select_dijets
+    cuts:
+      - np.abs(objects['dijets'].j1.eta - objects['dijets'].j2.eta) > 3.8
+      - objects['dijets'].j1.eta * objects['dijets'].j2.eta < 0
+      - objects['dijets'].p4.mass > 500
+  
+  max_dijet_mass:
+    field: select_max_mass_dijet
+  max_dijets_mass_eta:
+    field: select_max_mass_dijet_eta
+  #############################
   met:
     field: select_met
 event_selection:
@@ -57,6 +70,8 @@ event_selection:
     electron:
       - SingleEle
   selections:
+    metfilters: get_metfilters_mask(events, year)
+    hemcleaning: get_hemcleaning_mask(events, year)
     trigger: get_trigger_mask(events, hlt_paths, dataset, year)
     trigger_match: get_trigger_match_mask(events, hlt_paths, year, events.Electron)
     lumi: get_lumi_mask(events, year)
@@ -69,6 +84,8 @@ event_selection:
     subleading_electron_pt: ak.pad_none(objects['electrons'], target=2)[:, 1].pt > 20
     dy_stitching: get_stitching_mask(events, dataset, 'DYJetsToLL_inclusive',70)
     w_stitching: get_stitching_mask(events, dataset, 'WJetsToLNu_inclusive', 100)
+    atleast_two_jets: ak.num(objects['jets']) > 1 #New line of code
+    atleast_one_dijet: ak.num(objects['dijets']) > 0   #New line of code
   categories:
     base:
       - goodvertex
@@ -83,6 +100,22 @@ event_selection:
       - tau_veto
       - dy_stitching 
       - w_stitching 
+    vbf:
+      - goodvertex
+      - lumi
+      - trigger
+      - trigger_match
+      - metfilters
+      - dy_stitching
+      - w_stitching
+      - two_electrons
+      - leading_electron_pt
+      - subleading_electron_pt
+      - one_dielectron
+      - muon_veto
+      - tau_veto
+      - atleast_two_jets
+      - atleast_one_dijet
 corrections:
   objects:
     - jets
@@ -120,6 +153,12 @@ histogram_config:
       stop: 60
       label: vertex multiplicity
       expression: events.PV.npvsGood
+    jet_multiplicity_merged:
+      type: Integer
+      start: 0
+      stop: 5
+      label: Jet multiplicity
+      expression: np.minimum(ak.num(objects['jets']), 5)
     dielectron_mass:
       type: Regular
       bins: 24
@@ -335,9 +374,26 @@ histogram_config:
       stop: 3.14159
       label: $\phi(p_T^{miss})$
       expression: objects['met'].phi
+
+    dijet_mass:    #New line of code
+      type: Regular
+      bins: 30
+      start: 500
+      stop: 5000
+      label: Largest $m(jj)$ [GeV]
+      expression: objects['max_dijet_mass']
+    dijet_eta:      #New line of code
+      type: Regular
+      bins: 50
+      start: 0
+      stop: 10
+      label: $|\Delta\eta(jj)|$
+      expression: objects['max_dijets_mass_eta']
   layout:
     vertex_multiplicity:
       - vertex_multiplicity
+    jet_multiplicity_merged:
+      - jet_multiplicity_merged
     isr:
       - dielectron_pt
       - jet_multiplicity
@@ -365,3 +421,8 @@ histogram_config:
     met:
       - met_pt
       - met_phi
+    vbf:
+      - dijet_mass
+      - dijet_eta
+    
+    
