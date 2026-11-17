@@ -8,6 +8,7 @@ datasets:
     - tt
     - wjets_ht
     - diboson
+    - ewk
 object_selection:
   electrons:
     field: events.Electron
@@ -215,7 +216,7 @@ histogram_config:
       type: Regular
       bins: 50
       start: 0
-      stop: 10
+      stop: 5
       label: $|\Delta \phi(e_1, e_2)|$
       expression: np.abs(objects['dielectrons'].l1.phi - objects['dielectrons'].l2.phi)
     leading_electron_pt:
@@ -386,7 +387,7 @@ histogram_config:
       type: Regular
       bins: 50
       start: 0
-      stop: 10
+      stop: 5
       label: $|\Delta\eta(jj)|$
       expression: objects['max_dijets_mass_eta']
   layout:

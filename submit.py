@@ -16,7 +16,8 @@ def main(args):
         treename="Events",
         processor_instance=BaseProcessor(workflow=args.workflow, year=args.year),
         executor=processor.futures_executor,
-        executor_args={"schema": NanoAODSchema, "workers": 4},
+        executor_args={"schema": NanoAODSchema, "workers": 2},
+        chunksize=50000,  #new line of code (edit)
     )
     savepath = f"{args.output_path}/{args.dataset}"
     if args.output_format == "coffea":

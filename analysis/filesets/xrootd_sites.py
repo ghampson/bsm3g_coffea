@@ -21,6 +21,7 @@ xroot_to_site =  {
     "root://k8s-redir.ultralight.org:1094": "T2_US_Caltech",
     "root://se01.indiacms.res.in": "T2_IN_TIFR",
     "root://cmsio2.rc.ufl.edu:1094": "T2_US_Florida",
+    "root://cmsio3.rc.ufl.edu:1094": "T2_US_Florida",
     "root://t2dsk0011.cmsaf.mit.edu:1094": "T2_US_MIT",
     "root://xrootd.cmsaf.mit.edu:1094": "T2_US_MIT",
     "root://ruhex-osgce.rutgers.edu": "T3_US_Rutgers",
@@ -44,4 +45,5 @@ xroot_to_site =  {
     "root://xroot02.ncg.ingrid.pt:1094": "T2_PT_NCG_Lisbon",
     "root://se01.grid.nchc.org.tw": "T2_TW_NCHC",
     "root://xrootd01.jinr-t1.ru:1094": "T1_RU_JINR_Disk"
+    
 }

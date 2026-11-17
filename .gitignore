@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+condor/logs/
+condor/ztoee/
+*.bak
+*.bak[0-9]
