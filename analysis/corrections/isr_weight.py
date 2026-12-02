@@ -15,7 +15,12 @@ def add_isr_weight(events, weights, year, variation, dataset, workflow, fit, one
         else:
             raise ValueError(f"add_isr_weight: unsupported workflow '{workflow}'")
 
-        njet = ak.num(events.selected_jets)
+        #njet = ak.num(events.selected_jets)        #replaced to select jets with 4.7 eta instead of 2.5
+                # ISR weights were derived with jets |eta| < 2.5: count only those jets for the weight
+        jets_for_isr = events.selected_jets
+        if workflow == "ztoee":
+            jets_for_isr = jets_for_isr[abs(jets_for_isr.eta) < 2.5]
+        njet = ak.num(jets_for_isr)     #new code ends here
         if one_dim:
             in_binning = (dilepton_pt > 0.0)# & (dilepton_pt < 1000.0)
         else:

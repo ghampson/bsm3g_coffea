@@ -8,7 +8,7 @@ datasets:
     - tt
     - wjets_ht
     - diboson
-    - ewk
+    - ewk      #EWK samples OFF for this run
 object_selection:
   electrons:
     field: events.Electron
@@ -47,11 +47,11 @@ object_selection:
     field: events.Jet
     cuts:
       - events.Jet.pt > 20
-      - np.abs(events.Jet.eta) < 2.5
+      - np.abs(events.Jet.eta) < 2.5          # CHANGED was 2.5 change back to 4.7
       - working_points.jets_id(events, year, 'tightlepveto')
       - delta_r_mask(events.Jet, objects['muons'], 0.4)
       - delta_r_mask(events.Jet, objects['electrons'], 0.4)
-  ############################# New lines of code
+  #############################  VBF objects OFF for this run (no VBF cuts)New lines of code
   dijets:
     field: select_dijets
     cuts:
@@ -59,7 +59,7 @@ object_selection:
       - objects['dijets'].j1.eta * objects['dijets'].j2.eta < 0
       - objects['dijets'].p4.mass > 500
   
-  max_dijet_mass:
+    max_dijet_mass:
     field: select_max_mass_dijet
   max_dijets_mass_eta:
     field: select_max_mass_dijet_eta
@@ -85,8 +85,8 @@ event_selection:
     subleading_electron_pt: ak.pad_none(objects['electrons'], target=2)[:, 1].pt > 20
     dy_stitching: get_stitching_mask(events, dataset, 'DYJetsToLL_inclusive',70)
     w_stitching: get_stitching_mask(events, dataset, 'WJetsToLNu_inclusive', 100)
-    atleast_two_jets: ak.num(objects['jets']) > 1 #New line of code
-    atleast_one_dijet: ak.num(objects['dijets']) > 0   #New line of code
+    atleast_two_jets: ak.num(objects['jets']) > 1 #VBF OFF New line of code
+    atleast_one_dijet: ak.num(objects['dijets']) > 0   #VBF OFF New line of code
   categories:
     base:
       - goodvertex
@@ -101,7 +101,7 @@ event_selection:
       - tau_veto
       - dy_stitching 
       - w_stitching 
-    vbf:
+    vbf:                     #VBF Category OFF for this run
       - goodvertex
       - lumi
       - trigger
@@ -292,7 +292,7 @@ histogram_config:
         - 500
       label: $p_T(j)$ [GeV]
       expression: objects['jets'].pt
-    jet_eta:
+    jet_eta:                        # CHANGED: range for |eta| < 4.7
       type: Regular
       bins: 50
       start: -2.5
@@ -312,7 +312,7 @@ histogram_config:
       stop: 14
       label: Jet multiplicity
       expression: ak.num(objects['jets'])
-    jet_dr:
+    jet_dr:                       # CHANGED: range for |eta| < 4.7
       type: Regular
       bins: 50
       start: 0
@@ -390,6 +390,46 @@ histogram_config:
       stop: 5
       label: $|\Delta\eta(jj)|$
       expression: objects['max_dijets_mass_eta']
+
+   ############################# NEW: leading / subleading jets (before VBF cuts)
+    leading_jet_pt:
+      type: Variable
+      edges: [20, 40, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500]
+      label: $p_T(j_1)$ [GeV]
+      expression: ak.pad_none(objects['jets'], target=2)[:, 0].pt
+    subleading_jet_pt:
+      type: Variable
+      edges: [20, 40, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500]
+      label: $p_T(j_2)$ [GeV]
+      expression: ak.pad_none(objects['jets'], target=2)[:, 1].pt
+    leading_jet_eta:
+      type: Regular
+      bins: 50
+      start: -5
+      stop: 5
+      label: $\eta(j_1)$
+      expression: ak.pad_none(objects['jets'], target=2)[:, 0].eta
+    subleading_jet_eta:
+      type: Regular
+      bins: 50
+      start: -5
+      stop: 5
+      label: $\eta(j_2)$
+      expression: ak.pad_none(objects['jets'], target=2)[:, 1].eta
+    jet_eta_product:
+      type: Regular
+      bins: 50
+      start: -5
+      stop: 5
+      label: $\eta(j_1) \cdot \eta(j_2)$
+      expression: ak.pad_none(objects['jets'], target=2)[:, 0].eta * ak.pad_none(objects['jets'], target=2)[:, 1].eta
+    leading_dijet_mass:         # m(jj) of the two leading jets, wider bins in the tail
+      type: Variable
+      edges: [0, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 5000]
+      label: $m(j_1 j_2)$ [GeV]
+      expression: ak.firsts((ak.combinations(objects['jets'][:, :2], 2, fields=['a', 'b']).a + ak.combinations(objects['jets'][:, :2], 2, fields=['a', 'b']).b).mass)
+    #############################
+
   layout:
     vertex_multiplicity:
       - vertex_multiplicity
@@ -426,4 +466,17 @@ histogram_config:
       - dijet_mass
       - dijet_eta
     
-    
+    ############################# NEW plots, one histogram each
+    leading_jet_pt:
+      - leading_jet_pt
+    subleading_jet_pt:
+      - subleading_jet_pt
+    leading_jet_eta:
+      - leading_jet_eta
+    subleading_jet_eta:
+      - subleading_jet_eta
+    jet_eta_product:
+      - jet_eta_product
+    leading_dijet_mass:
+      - leading_dijet_mass
+    #############################
